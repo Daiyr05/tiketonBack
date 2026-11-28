@@ -1,5 +1,7 @@
 package org.example.lateticket.service;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 import org.example.lateticket.dto.order.*;
 import org.example.lateticket.entity.*;
@@ -16,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 
 @Service
@@ -36,6 +39,7 @@ public class OrderService {
     private final NotificationService notificationService;
     private final MailService mailService;
     private final PdfTicketService pdfTicketService;
+    private final EntityManager entityManager;
 
     @Value("${app.frontend-url:http://localhost:5173}")
     private String frontendUrl;
@@ -58,18 +62,27 @@ public class OrderService {
         boolean useSeatMap = event.isAssignedSeating() && seatService.hasSeatMap(event.getId());
         List<Seat> claimedSeats = new ArrayList<>();
 
+        // Lock every requested ticket type (SELECT ... FOR UPDATE) before reading its inventory, so two
+        // orders can't both take the last ticket. Locks are taken in id order to rule out deadlocks.
+        Map<Long, Integer> requestedPerType = new TreeMap<>();
         for (OrderRequest.OrderItemRequest itemReq : request.getItems()) {
-            TicketType ticketType = ticketTypeRepository.findById(itemReq.getTicketTypeId())
+            requestedPerType.merge(itemReq.getTicketTypeId(), itemReq.getQuantity(), Integer::sum);
+        }
+        Map<Long, TicketType> lockedTypes = new HashMap<>();
+        for (Map.Entry<Long, Integer> entry : requestedPerType.entrySet()) {
+            TicketType ticketType = ticketTypeRepository.lockById(entry.getKey())
                     .orElseThrow(() -> new RuntimeException("Ticket type not found"));
-
             if (!ticketType.getEvent().getId().equals(event.getId())) {
                 throw new RuntimeException("Ticket type does not belong to this event");
             }
-
-            int available = ticketType.getQuantity() - ticketType.getSold();
-            if (itemReq.getQuantity() > available) {
+            if (entry.getValue() > ticketType.getQuantity() - ticketType.getSold()) {
                 throw new RuntimeException("Not enough tickets available for: " + ticketType.getName());
             }
+            lockedTypes.put(ticketType.getId(), ticketType);
+        }
+
+        for (OrderRequest.OrderItemRequest itemReq : request.getItems()) {
+            TicketType ticketType = lockedTypes.get(itemReq.getTicketTypeId());
 
             if (ticketType.getMaxPerOrder() != null && itemReq.getQuantity() > ticketType.getMaxPerOrder()) {
                 throw new RuntimeException("Exceeds max per order for: " + ticketType.getName());
@@ -113,6 +126,9 @@ public class OrderService {
                     .orElseThrow(() -> new RuntimeException("Invalid promo code"));
 
             PromotionalCampaign campaign = promoCode.getCampaign();
+            // The campaign was loaded together with the code; lock its row and reload it so the
+            // redemption count below is current and no parallel order can redeem past the limit.
+            entityManager.refresh(campaign, LockModeType.PESSIMISTIC_WRITE);
             if (!campaign.getEvent().getId().equals(event.getId())) {
                 throw new RuntimeException("Promo code is not valid for this event");
             }
@@ -218,7 +234,8 @@ public class OrderService {
 
     @Transactional
     public OrderResponse completePayment(Long orderId, User attendee) {
-        Order order = orderRepository.findById(orderId)
+        // Locked so two parallel pay requests can't both issue tickets
+        Order order = orderRepository.lockById(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
         if (!order.getAttendee().getId().equals(attendee.getId())) {
@@ -254,7 +271,7 @@ public class OrderService {
 
     @Transactional
     public OrderResponse refundOrder(Long orderId, User organizer, String reason) {
-        Order order = orderRepository.findById(orderId)
+        Order order = orderRepository.lockById(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
         if (!order.getEvent().getOrganizer().getId().equals(organizer.getId())) {
@@ -271,13 +288,7 @@ public class OrderService {
             ticketRepository.save(ticket);
         }
 
-        // Restore inventory
-        List<OrderItem> items = orderItemRepository.findByOrderId(orderId);
-        for (OrderItem item : items) {
-            TicketType tt = item.getTicketType();
-            tt.setSold(tt.getSold() - item.getQuantity());
-            ticketTypeRepository.save(tt);
-        }
+        restoreInventory(orderItemRepository.findByOrderId(orderId));
         seatService.releaseOrderSeats(orderId);
 
         // Create refund record
@@ -305,7 +316,7 @@ public class OrderService {
 
     @Transactional
     public OrderResponse cancelOrder(Long orderId, User user) {
-        Order order = orderRepository.findById(orderId)
+        Order order = orderRepository.lockById(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
         boolean isAttendee = order.getAttendee().getId().equals(user.getId());
@@ -325,13 +336,7 @@ public class OrderService {
             ticketRepository.save(ticket);
         }
 
-        // Restore inventory
-        List<OrderItem> items = orderItemRepository.findByOrderId(orderId);
-        for (OrderItem item : items) {
-            TicketType tt = item.getTicketType();
-            tt.setSold(tt.getSold() - item.getQuantity());
-            ticketTypeRepository.save(tt);
-        }
+        restoreInventory(orderItemRepository.findByOrderId(orderId));
         seatService.releaseOrderSeats(orderId);
 
         order.setStatus(OrderStatus.CANCELLED);
@@ -377,6 +382,24 @@ public class OrderService {
             throw new RuntimeException("Order not found");
         }
         return toResponse(order);
+    }
+
+    /**
+     * Gives an order's tickets back to inventory. Each ticket type is locked and reloaded first
+     * (same id order as createOrder) so a parallel purchase can't overwrite the corrected count.
+     */
+    private void restoreInventory(List<OrderItem> items) {
+        Map<Long, Integer> quantityPerType = new TreeMap<>();
+        Map<Long, TicketType> types = new HashMap<>();
+        for (OrderItem item : items) {
+            quantityPerType.merge(item.getTicketType().getId(), item.getQuantity(), Integer::sum);
+            types.putIfAbsent(item.getTicketType().getId(), item.getTicketType());
+        }
+        for (Map.Entry<Long, Integer> entry : quantityPerType.entrySet()) {
+            TicketType tt = types.get(entry.getKey());
+            entityManager.refresh(tt, LockModeType.PESSIMISTIC_WRITE);
+            tt.setSold(tt.getSold() - entry.getValue());
+        }
     }
 
     private BigDecimal calculateServiceFee(BigDecimal amount) {
