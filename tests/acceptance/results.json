@@ -1,0 +1,121 @@
+[
+ {
+  "id": "S1a",
+  "name": "create order with promo BF-LAUNCH20",
+  "ok": true,
+  "expected": "PENDING, 20% discount applied",
+  "actual": "HTTP 200, status PENDING, subtotal-discount 2000.0, fee 0.0, total 8000.0"
+ },
+ {
+  "id": "S1b",
+  "name": "pay (simulated)",
+  "ok": true,
+  "expected": "COMPLETED",
+  "actual": "HTTP 200, COMPLETED"
+ },
+ {
+  "id": "S1c",
+  "name": "ticket persists on re-fetch (refresh)",
+  "ok": true,
+  "expected": "ticket still listed",
+  "actual": "HTTP 200, 1 ticket(s) listed"
+ },
+ {
+  "id": "S1d",
+  "name": "printable PDF ticket",
+  "ok": true,
+  "expected": "HTTP 200, PDF file",
+  "actual": "HTTP 200, application/pdf, 4237 bytes"
+ },
+ {
+  "id": "S2",
+  "name": "staff scans the new ticket",
+  "ok": true,
+  "expected": "verdict OK, checked-in +1",
+  "actual": "HTTP 200, verdict OK, stats 0->1"
+ },
+ {
+  "id": "S3",
+  "name": "same QR scanned again",
+  "ok": true,
+  "expected": "ALREADY_USED, count unchanged",
+  "actual": "HTTP 200, verdict ALREADY_USED, stats 1->1"
+ },
+ {
+  "id": "S4",
+  "name": "buy while admin has paused paid sales",
+  "ok": true,
+  "expected": "rejected with message, no order created",
+  "actual": "suspend HTTP 200; order HTTP 400: {'error': 'Paid sales not activated for this event', 'timestamp': '2026-11-28T13:22:13.747753902'}; orders 1->1"
+ },
+ {
+  "id": "S5",
+  "name": "promo code scanned as a ticket",
+  "ok": true,
+  "expected": "PROMO_CODE, no admission",
+  "actual": "HTTP 200, verdict PROMO_CODE"
+ },
+ {
+  "id": "S7",
+  "name": "ticket for event 2 scanned at event 1",
+  "ok": true,
+  "expected": "WRONG_EVENT",
+  "actual": "HTTP 200, verdict WRONG_EVENT"
+ },
+ {
+  "id": "X1",
+  "name": "unknown code",
+  "ok": true,
+  "expected": "NOT_FOUND",
+  "actual": "HTTP 200, verdict NOT_FOUND"
+ },
+ {
+  "id": "X2",
+  "name": "attendee tries to use the scanner endpoint",
+  "ok": true,
+  "expected": "rejected (HTTP 4xx), no check-in",
+  "actual": "HTTP 400: Not authorized for this event"
+ },
+ {
+  "id": "X3",
+  "name": "admin endpoint without a token",
+  "ok": true,
+  "expected": "HTTP 401/403",
+  "actual": "HTTP 403"
+ },
+ {
+  "id": "X4",
+  "name": "admin user list has no password hash or tokens",
+  "ok": true,
+  "expected": "no sensitive fields",
+  "actual": "HTTP 200, sensitive fields present: False"
+ },
+ {
+  "id": "X5",
+  "name": "undo check-in with reason, then rescan",
+  "ok": true,
+  "expected": "undo OK, rescan OK",
+  "actual": "undo HTTP 200, rescan verdict OK"
+ },
+ {
+  "id": "C1",
+  "name": "10 simultaneous buy+pay for a ticket type with quantity 1",
+  "ok": false,
+  "expected": "at most 1 order paid, 1 ticket issued",
+  "actual": "4 orders created and paid, tickets issued for that type: 4, sold counter=1 of quantity 1"
+ },
+ {
+  "id": "C2",
+  "name": "same ticket scanned at 5 gates simultaneously",
+  "ok": false,
+  "expected": "exactly 1 OK",
+  "actual": "verdicts ['ALREADY_USED', 'OK', 'OK', 'ALREADY_USED', 'ALREADY_USED']"
+ },
+ {
+  "id": "C3",
+  "name": "promo with max 1 redemption used by 10 simultaneous orders",
+  "ok": false,
+  "expected": "at most 1 order gets the discount",
+  "actual": "code BF-58C042A9: 10 orders accepted"
+ }
+]

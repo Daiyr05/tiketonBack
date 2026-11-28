@@ -1,0 +1,436 @@
+[
+ {
+  "theme": "light",
+  "role": "public",
+  "path": "/",
+  "finalUrl": "/",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "public",
+  "path": "/events/1",
+  "finalUrl": "/events/1",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "public",
+  "path": "/events/2",
+  "finalUrl": "/events/2",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "public",
+  "path": "/login",
+  "finalUrl": "/login",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "public",
+  "path": "/register",
+  "finalUrl": "/register",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "public",
+  "path": "/forgot-password",
+  "finalUrl": "/forgot-password",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "attendee",
+  "path": "/my/tickets",
+  "finalUrl": "/my/tickets",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "attendee",
+  "path": "/my/orders",
+  "finalUrl": "/my/orders",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "attendee",
+  "path": "/my/support",
+  "finalUrl": "/my/support",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "attendee",
+  "path": "/notifications",
+  "finalUrl": "/notifications",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "attendee",
+  "path": "/account",
+  "finalUrl": "/account",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "attendee",
+  "path": "/checkout",
+  "finalUrl": "/",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage",
+  "finalUrl": "/manage",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/events/new",
+  "finalUrl": "/manage/events/new",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/events/2",
+  "finalUrl": "/manage/events/2",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/events/2/ticket-types",
+  "finalUrl": "/manage/events/2/ticket-types",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/events/2/seats",
+  "finalUrl": "/manage/events/2/seats",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/events/2/orders",
+  "finalUrl": "/manage/events/2/orders",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/events/2/promo",
+  "finalUrl": "/manage/events/2/promo",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/events/2/staff",
+  "finalUrl": "/manage/events/2/staff",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/events/2/sales",
+  "finalUrl": "/manage/events/2/sales",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/events/2/history",
+  "finalUrl": "/manage/events/2/history",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/events/2/check-in",
+  "finalUrl": "/manage/events/2/check-in",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/profile",
+  "finalUrl": "/manage/profile",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "organizer",
+  "path": "/manage/support",
+  "finalUrl": "/manage/support",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "admin",
+  "path": "/admin/users",
+  "finalUrl": "/admin/users",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "admin",
+  "path": "/admin/events",
+  "finalUrl": "/admin/events",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "admin",
+  "path": "/admin/orders",
+  "finalUrl": "/admin/orders",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "admin",
+  "path": "/admin/reports",
+  "finalUrl": "/admin/reports",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "admin",
+  "path": "/admin/support",
+  "finalUrl": "/admin/support",
+  "violations": []
+ },
+ {
+  "theme": "light",
+  "role": "admin",
+  "path": "/admin/finance",
+  "finalUrl": "/admin/finance",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "public",
+  "path": "/",
+  "finalUrl": "/",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "public",
+  "path": "/events/1",
+  "finalUrl": "/events/1",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "public",
+  "path": "/events/2",
+  "finalUrl": "/events/2",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "public",
+  "path": "/login",
+  "finalUrl": "/login",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "public",
+  "path": "/register",
+  "finalUrl": "/register",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "public",
+  "path": "/forgot-password",
+  "finalUrl": "/forgot-password",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "attendee",
+  "path": "/my/tickets",
+  "finalUrl": "/my/tickets",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "attendee",
+  "path": "/my/orders",
+  "finalUrl": "/my/orders",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "attendee",
+  "path": "/my/support",
+  "finalUrl": "/my/support",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "attendee",
+  "path": "/notifications",
+  "finalUrl": "/notifications",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "attendee",
+  "path": "/account",
+  "finalUrl": "/account",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "attendee",
+  "path": "/checkout",
+  "finalUrl": "/",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage",
+  "finalUrl": "/manage",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/events/new",
+  "finalUrl": "/manage/events/new",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/events/2",
+  "finalUrl": "/manage/events/2",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/events/2/ticket-types",
+  "finalUrl": "/manage/events/2/ticket-types",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/events/2/seats",
+  "finalUrl": "/manage/events/2/seats",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/events/2/orders",
+  "finalUrl": "/manage/events/2/orders",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/events/2/promo",
+  "finalUrl": "/manage/events/2/promo",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/events/2/staff",
+  "finalUrl": "/manage/events/2/staff",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/events/2/sales",
+  "finalUrl": "/manage/events/2/sales",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/events/2/history",
+  "finalUrl": "/manage/events/2/history",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/events/2/check-in",
+  "finalUrl": "/manage/events/2/check-in",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/profile",
+  "finalUrl": "/manage/profile",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "organizer",
+  "path": "/manage/support",
+  "finalUrl": "/manage/support",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "admin",
+  "path": "/admin/users",
+  "finalUrl": "/admin/users",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "admin",
+  "path": "/admin/events",
+  "finalUrl": "/admin/events",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "admin",
+  "path": "/admin/orders",
+  "finalUrl": "/admin/orders",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "admin",
+  "path": "/admin/reports",
+  "finalUrl": "/admin/reports",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "admin",
+  "path": "/admin/support",
+  "finalUrl": "/admin/support",
+  "violations": []
+ },
+ {
+  "theme": "dark",
+  "role": "admin",
+  "path": "/admin/finance",
+  "finalUrl": "/admin/finance",
+  "violations": []
+ }
+]
