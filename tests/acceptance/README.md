@@ -6,7 +6,8 @@ They were written with an AI assistant while preparing the report, not by the te
 | File | What it is |
 |---|---|
 | `scenarios.py` | 17 REST checks (Python 3, standard library only) run as the seeded users |
-| `results.json` | Output of `scenarios.py`: 14 of 17 passed |
+| `results.json` | Output of `scenarios.py` at `final-demo`: 14 of 17 passed |
+| `results-after-fix.json` | Output after the concurrency fix: 17 of 17 passed |
 | `axe-results.json` | Accessibility scan (Playwright + axe-core) of 31 web pages, light and dark theme: no violations |
 
 The script that produced `axe-results.json` (`axe-run.js`) belongs to the web frontend and is not included here.
@@ -20,13 +21,17 @@ docker compose down -v && docker compose up --build
 python3 tests/acceptance/scenarios.py tests/acceptance/results.json
 ```
 
-## Known defects (the 3 failing checks)
+## Concurrency defects found at `final-demo`, now fixed
 
-All three only appear when requests arrive at the same moment; sequential requests behave correctly.
+The 3 checks that failed at `final-demo` only failed when requests arrived at the same moment;
+sequential requests were always correct.
 
-- **C1** 10 parallel orders for a ticket type with quantity 1 issue 4 tickets. `createOrder` reads `sold` and writes it later without a lock.
-- **C2** one ticket scanned at 5 gates at once is admitted twice. Check-in reads the status, then writes it without a lock.
-- **C3** a promo limited to 1 redemption is accepted by 10 parallel orders.
+- **C1** 10 parallel orders for a ticket type with quantity 1 issued 4 tickets: `createOrder` read `sold` and wrote it later without a lock.
+- **C2** one ticket scanned at 5 gates at once was admitted twice: check-in read the status, then wrote it without a lock.
+- **C3** a promo limited to 1 redemption was accepted by 10 parallel orders.
 
-Fix: the same approach as `SeatRepository`, `@Lock(PESSIMISTIC_WRITE)` on the ticket type, ticket and campaign lookups,
-or an atomic `UPDATE ... SET sold = sold + 1 WHERE sold < quantity`.
+Fix: the same approach as `SeatRepository`. Each flow now locks the row it decides on with `SELECT ... FOR UPDATE`
+before reading it: ticket types in `createOrder` (in id order, so parallel orders can't deadlock), the promo campaign
+(locked and reloaded), the ticket in scan / manual check-in / undo, and the order in pay / cancel / refund.
+After the fix the script passed 17 of 17 on three separate fresh-database runs, and a one-use promo raced by
+12 parallel orders across 4 different ticket types was accepted exactly once.
