@@ -35,7 +35,8 @@ public class CheckInService {
             requireEventAccess(scanEventId, staff);
         }
 
-        Optional<Ticket> found = ticketRepository.findByTicketCode(code);
+        // Row lock: parallel scans of the same ticket queue up here, so only the first one admits it
+        Optional<Ticket> found = ticketRepository.lockByTicketCode(code);
         if (found.isEmpty()) {
             return promoCodeRepository.findByCode(code)
                     .map(promo -> promoResponse(code, promo))
@@ -60,7 +61,7 @@ public class CheckInService {
     /** Manual check-in from the attendee list (no QR). */
     @Transactional
     public ScanResponse checkInById(Long ticketId, User staff) {
-        Ticket ticket = ticketRepository.findById(ticketId)
+        Ticket ticket = ticketRepository.lockById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket not found"));
         requireEventAccess(ticket.getEvent().getId(), staff);
         return checkIn(ticket, staff);
@@ -104,7 +105,7 @@ public class CheckInService {
 
     @Transactional
     public Map<String, Object> undoCheckIn(Long ticketId, String reason, User staff) {
-        Ticket ticket = ticketRepository.findById(ticketId)
+        Ticket ticket = ticketRepository.lockById(ticketId)
                 .orElseThrow(() -> new RuntimeException("Ticket not found"));
         requireEventAccess(ticket.getEvent().getId(), staff);
 
